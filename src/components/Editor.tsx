@@ -86,7 +86,55 @@ const INITIAL_CONTENT = `
   <li>Insert a table with multiple rows</li>
 </ol>
 
+<h2>Sample Table</h2>
+<p>Below is a table demonstrating structured content:</p>
+<table>
+  <tr>
+    <th>Feature</th>
+    <th>Status</th>
+    <th>Notes</th>
+  </tr>
+  <tr>
+    <td>Paragraph pagination</td>
+    <td>✅ Complete</td>
+    <td>Text flows naturally across pages</td>
+  </tr>
+  <tr>
+    <td>Heading support</td>
+    <td>✅ Complete</td>
+    <td>H1, H2, H3 all supported</td>
+  </tr>
+  <tr>
+    <td>Lists</td>
+    <td>✅ Complete</td>
+    <td>Ordered and unordered lists</td>
+  </tr>
+  <tr>
+    <td>Tables</td>
+    <td>⚠️ Limited</td>
+    <td>Cannot split mid-row across pages</td>
+  </tr>
+  <tr>
+    <td>Images</td>
+    <td>❌ Not implemented</td>
+    <td>Would require additional measurement</td>
+  </tr>
+</table>
+
+<h2>Known Limitations</h2>
+<p>This implementation has intentional scope limitations:</p>
+<ul>
+  <li><strong>Tables cannot split mid-row:</strong> HTML/CSS doesn't support breaking a table row across pages. Large tables may have breaks in awkward positions.</li>
+  <li><strong>No orphan/widow control:</strong> We don't prevent single lines from appearing alone at page boundaries.</li>
+  <li><strong>No heading protection:</strong> Headings might appear at the bottom of a page without their content. More advanced implementations would keep headings with their first paragraph.</li>
+</ul>
+
+<p>These are engineering trade-offs. Solving them would require node-level measurement instead of container-level measurement, significantly increasing complexity.</p>
+
 <p>The page count in the debug panel will update in real-time as you edit. Page break indicators will appear and move as content changes.</p>
+
+<h2>Long Paragraph Test</h2>
+<p>The following is a deliberately long paragraph designed to test how content flows across page boundaries. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Maecenas fermentum consequat mi. Donec fermentum. Pellentesque malesuada nulla a mi. Duis sapien sem, aliquet sed, vulputate eget, feugiat feugiat, tortor. Mauris non felis. Cras sed felis a lectus pellentesque egestas.</p>
 
 <p>This approach mirrors how professional document editors like Google Docs and Microsoft Word handle pagination — as a layout concern separate from document structure.</p>
 `;
