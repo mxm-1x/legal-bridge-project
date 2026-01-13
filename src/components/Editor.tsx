@@ -23,9 +23,10 @@ import { TableHeader } from '@tiptap/extension-table-header';
 import { useEditorHeight } from '../hooks';
 import { calculatePageCount } from '../utils';
 import { CONTENT_HEIGHT_PX } from '../constants';
+import { PageBreaks } from './PageBreaks';
 import './Editor.css';
 
-// Sample initial content to demonstrate the editor
+// Sample initial content to demonstrate the editor with pagination
 const INITIAL_CONTENT = `
 <h1>Welcome to the Document Editor</h1>
 <p>This is a <strong>Tiptap-based</strong> editor with real-time pagination. Start typing to see it in action!</p>
@@ -47,7 +48,47 @@ const INITIAL_CONTENT = `
   <li>What you see matches what you'll print</li>
 </ol>
 
-<p>Try adding more content below to see page breaks appear dynamically!</p>
+<h2>Technical Architecture</h2>
+<p>The pagination system is built on several key concepts that work together to create an accurate, real-time page display:</p>
+
+<h3>1. CSS Pixel Standards</h3>
+<p>The W3C defines CSS such that 1 inch equals exactly 96 CSS pixels. This is a logical unit, not a physical measurement. When browsers render to screen, they use device pixel ratios to make content look sharp. When printing, they convert CSS pixels back to physical inches using the same 96:1 ratio.</p>
+
+<h3>2. A4 Page Dimensions</h3>
+<p>An A4 page is 8.27 × 11.69 inches (ISO 216 standard). In CSS pixels at 96 DPI, this becomes 794 × 1123 pixels. With 1-inch margins on all sides, the content area is 602 × 931 pixels.</p>
+
+<h3>3. DOM Height Measurement</h3>
+<p>We cannot calculate text height from character counts. The same 100 characters could span 2 lines or 20 lines depending on:</p>
+<ul>
+  <li>Font family and size</li>
+  <li>Line-height settings</li>
+  <li>Container width</li>
+  <li>Word wrapping behavior</li>
+  <li>Inline formatting like <strong>bold</strong> or <em>italic</em></li>
+</ul>
+<p>The browser's rendering engine is the only source of truth. We use <code>scrollHeight</code> to measure the actual rendered height after layout.</p>
+
+<h3>4. Visual Overlay Approach</h3>
+<p>Page breaks are rendered as absolutely positioned overlays. They do NOT modify the document model or affect text flow. This is crucial because:</p>
+<ul>
+  <li>Inserting elements would change the DOM height, creating an infinite recalculation loop</li>
+  <li>The document structure remains clean and serializable</li>
+  <li>Text selection works continuously across pages</li>
+  <li>Copy/paste operates on the actual content</li>
+</ul>
+
+<h2>Testing Pagination</h2>
+<p>Try the following to see pagination in action:</p>
+<ol>
+  <li>Add more text below this line</li>
+  <li>Paste a large block of text</li>
+  <li>Delete paragraphs and watch pages reflow</li>
+  <li>Insert a table with multiple rows</li>
+</ol>
+
+<p>The page count in the debug panel will update in real-time as you edit. Page break indicators will appear and move as content changes.</p>
+
+<p>This approach mirrors how professional document editors like Google Docs and Microsoft Word handle pagination — as a layout concern separate from document structure.</p>
 `;
 
 export function Editor() {
@@ -91,12 +132,15 @@ export function Editor() {
   const pageCount = calculatePageCount(contentHeight);
 
   return (
-    <div className="editor-wrapper" ref={editorContainerRef}>
+    <div className="editor-wrapper relative" ref={editorContainerRef}>
       {/* Editor Content - The actual editable area */}
       <EditorContent editor={editor} />
       
+      {/* Visual page break overlays */}
+      <PageBreaks pageCount={pageCount} />
+      
       {/* Debug display - shows pagination calculations */}
-      <div className="fixed bottom-4 right-4 bg-black text-white px-4 py-3 rounded-lg text-sm font-mono shadow-lg space-y-1">
+      <div className="fixed bottom-4 right-4 bg-black text-white px-4 py-3 rounded-lg text-sm font-mono shadow-lg space-y-1 z-50">
         <div>Content Height: {contentHeight}px</div>
         <div>Page Height: {CONTENT_HEIGHT_PX}px</div>
         <div className="border-t border-gray-600 pt-1 mt-1">
