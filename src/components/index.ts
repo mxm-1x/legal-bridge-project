@@ -4,3 +4,4 @@
  */
 
 export { Editor } from './Editor';
+export { PageContainer } from './PageContainer';

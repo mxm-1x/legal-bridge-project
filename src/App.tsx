@@ -5,13 +5,13 @@
  * using DOM-based height measurement for accurate page breaks.
  */
 
-import { Editor } from './components';
+import { Editor, PageContainer } from './components';
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-200">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <h1 className="text-xl font-semibold text-gray-800">
             Document Editor
@@ -19,14 +19,11 @@ function App() {
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="py-8">
-        <div className="max-w-4xl mx-auto px-4">
-          {/* Editor Container */}
-          <div className="bg-white rounded-lg shadow-lg p-8">
-            <Editor />
-          </div>
-        </div>
+      {/* Document Area - Scrollable */}
+      <main>
+        <PageContainer>
+          <Editor />
+        </PageContainer>
       </main>
     </div>
   );
