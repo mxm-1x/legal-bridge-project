@@ -31,7 +31,6 @@ import FontFamily from '@tiptap/extension-font-family';
 import Placeholder from '@tiptap/extension-placeholder';
 import { useEditorHeight } from '../hooks';
 import { calculatePageCount } from '../utils';
-import { CONTENT_HEIGHT_PX } from '../constants';
 import { PageBreaks } from './PageBreaks';
 import { Toolbar } from './Toolbar';
 import './Editor.css';
@@ -155,7 +154,7 @@ const INITIAL_CONTENT = `
 export function Editor() {
   // Ref to measure the editor content container
   const editorContainerRef = useRef<HTMLDivElement>(null);
-  
+
   const editor = useEditor({
     extensions: [
       // StarterKit includes: Paragraph, Heading, Bold, Italic, 
@@ -198,7 +197,7 @@ export function Editor() {
     // Accessibility: Allow editor to be focused
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg focus:outline-none',
+        class: 'prose prose-sm sm:prose lg:prose-lg focus:outline-none max-w-none',
       },
     },
   });
@@ -214,26 +213,40 @@ export function Editor() {
   const pageCount = calculatePageCount(contentHeight);
 
   return (
-    <>
+    <div className="flex flex-col min-h-screen bg-[#f3f4f6]">
       {/* Formatting Toolbar - Sticky at top */}
-      <Toolbar editor={editor} />
-      
-      <div className="editor-wrapper relative" ref={editorContainerRef}>
-        {/* Editor Content - The actual editable area */}
-        <EditorContent editor={editor} />
-        
-        {/* Visual page break overlays */}
-        <PageBreaks pageCount={pageCount} />
-        
-        {/* Debug display - shows pagination calculations */}
-        <div className="fixed bottom-4 right-4 bg-black text-white px-4 py-3 rounded-lg text-sm font-mono shadow-lg space-y-1 z-50">
-          <div>Content Height: {contentHeight}px</div>
-          <div>Page Height: {CONTENT_HEIGHT_PX}px</div>
-          <div className="border-t border-gray-600 pt-1 mt-1">
-            <strong>Pages: {pageCount}</strong>
-          </div>
+      <div className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+        <Toolbar editor={editor} />
+      </div>
+
+      {/* Scrollable Canvas Area */}
+      <div className="flex-1 overflow-y-auto px-4 py-8 flex justify-center cursor-default" onClick={() => editor?.commands.focus()}>
+        {/* The "Paper" */}
+        <div
+          className="relative bg-white transition-all duration-200 ease-in-out"
+          ref={editorContainerRef}
+          style={{
+            width: '794px', // A4 Width
+            minHeight: '1123px', // A4 Height
+            padding: '96px', // 1 inch margins
+            borderRadius: '6px', // Rounded corners
+            boxShadow: '0 0 0 1px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.08)' // Specified shadow
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Visual page break overlays */}
+          <PageBreaks pageCount={pageCount} />
+
+          {/* Editor Content - The actual editable area */}
+          <EditorContent editor={editor} />
+        </div>
+
+        {/* Debug display - Keeping it but styling it more discreetly */}
+        <div className="fixed bottom-4 right-4 bg-gray-900/90 text-white px-3 py-2 rounded-md text-xs font-mono shadow-xl z-50 backdrop-blur-sm transition-opacity opacity-50 hover:opacity-100">
+          <div>H: {contentHeight}px</div>
+          <div>P: {pageCount}</div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

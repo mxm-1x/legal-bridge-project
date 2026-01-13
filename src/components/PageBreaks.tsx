@@ -33,30 +33,27 @@ export function PageBreaks({ pageCount }: PageBreaksProps) {
 
   return (
     <>
-      {breakPositions.map((position, index) => (
+      {breakPositions.map((position, _index) => (
         <div
-          key={index}
-          className="absolute left-0 right-0 pointer-events-none"
           style={{
             top: `${position}px`,
             height: `${PAGE_GAP_PX}px`,
-            // Visual styling for the page break
-            background: `linear-gradient(to bottom, 
-              rgba(0,0,0,0.1) 0%, 
-              rgba(229,231,235,1) 15%, 
-              rgba(229,231,235,1) 85%, 
-              rgba(0,0,0,0.1) 100%
-            )`,
+            // Simulating a gap between pages
+            background: '#f3f4f6', // Match app background
+            borderTop: '1px solid rgba(0,0,0,0.05)',
+            borderBottom: '1px solid rgba(0,0,0,0.05)',
             // Transform to center the gap on the break point
             transform: 'translateY(-50%)',
-            // Subtle shadow effect
-            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.1), inset 0 -2px 4px rgba(0,0,0,0.1)',
+            // Inner shadows to make the papers look 3D
+            boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02), inset 0 -1px 2px rgba(0,0,0,0.02)',
+            width: '100%', // Ensure it spans width
+            left: '0'
           }}
         >
-          {/* Page number indicator */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs text-gray-400 font-medium bg-gray-200 px-2 py-0.5 rounded">
-            Page {index + 2}
-          </div>
+          {/* Page number indicator - optional/subtle */}
+          {/* <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pr-2 text-xs text-gray-300 font-medium">
+            p. {index + 2}
+          </div> */}
         </div>
       ))}
     </>
