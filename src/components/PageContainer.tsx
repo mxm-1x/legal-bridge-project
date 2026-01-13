@@ -26,14 +26,12 @@ interface PageContainerProps {
 
 export function PageContainer({ children }: PageContainerProps) {
   return (
-    <div className="flex justify-center py-8 bg-gray-100 min-h-screen">
+    <div className="flex flex-col items-center bg-gray-100 min-h-screen">
       {/* The "page" wrapper */}
       <div
-        className="bg-white shadow-lg"
+        className="bg-white shadow-lg my-8"
         style={{
           width: `${A4_WIDTH_PX}px`,
-          // Padding creates the 1-inch margins
-          padding: `${PAGE_MARGIN_PX}px`,
           // Min-height ensures at least one full page is visible
           minHeight: '100vh',
           // Box-sizing ensures padding doesn't add to width

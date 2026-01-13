@@ -10,6 +10,8 @@
 .editor-wrapper {
   background-color: white;
   min-height: 200px;
+  /* 1-inch margins (96px) for the content area */
+  padding: 96px;
 }
 
 /* ProseMirror editor styles */

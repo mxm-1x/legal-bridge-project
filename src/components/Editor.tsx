@@ -24,6 +24,7 @@ import { useEditorHeight } from '../hooks';
 import { calculatePageCount } from '../utils';
 import { CONTENT_HEIGHT_PX } from '../constants';
 import { PageBreaks } from './PageBreaks';
+import { Toolbar } from './Toolbar';
 import './Editor.css';
 
 // Sample initial content to demonstrate the editor with pagination
@@ -180,21 +181,26 @@ export function Editor() {
   const pageCount = calculatePageCount(contentHeight);
 
   return (
-    <div className="editor-wrapper relative" ref={editorContainerRef}>
-      {/* Editor Content - The actual editable area */}
-      <EditorContent editor={editor} />
+    <>
+      {/* Formatting Toolbar - Sticky at top */}
+      <Toolbar editor={editor} />
       
-      {/* Visual page break overlays */}
-      <PageBreaks pageCount={pageCount} />
-      
-      {/* Debug display - shows pagination calculations */}
-      <div className="fixed bottom-4 right-4 bg-black text-white px-4 py-3 rounded-lg text-sm font-mono shadow-lg space-y-1 z-50">
-        <div>Content Height: {contentHeight}px</div>
-        <div>Page Height: {CONTENT_HEIGHT_PX}px</div>
-        <div className="border-t border-gray-600 pt-1 mt-1">
-          <strong>Pages: {pageCount}</strong>
+      <div className="editor-wrapper relative" ref={editorContainerRef}>
+        {/* Editor Content - The actual editable area */}
+        <EditorContent editor={editor} />
+        
+        {/* Visual page break overlays */}
+        <PageBreaks pageCount={pageCount} />
+        
+        {/* Debug display - shows pagination calculations */}
+        <div className="fixed bottom-4 right-4 bg-black text-white px-4 py-3 rounded-lg text-sm font-mono shadow-lg space-y-1 z-50">
+          <div>Content Height: {contentHeight}px</div>
+          <div>Page Height: {CONTENT_HEIGHT_PX}px</div>
+          <div className="border-t border-gray-600 pt-1 mt-1">
+            <strong>Pages: {pageCount}</strong>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

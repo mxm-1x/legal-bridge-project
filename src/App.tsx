@@ -11,8 +11,8 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-200">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-4 py-3">
           <h1 className="text-xl font-semibold text-gray-800">
             Document Editor
           </h1>
