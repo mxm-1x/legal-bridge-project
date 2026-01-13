@@ -13,12 +13,14 @@
  * - Document model integrity
  */
 
+import { useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { TableHeader } from '@tiptap/extension-table-header';
+import { useEditorHeight } from '../hooks';
 import './Editor.css';
 
 // Sample initial content to demonstrate the editor
@@ -47,6 +49,9 @@ const INITIAL_CONTENT = `
 `;
 
 export function Editor() {
+  // Ref to measure the editor content container
+  const editorContainerRef = useRef<HTMLDivElement>(null);
+  
   const editor = useEditor({
     extensions: [
       // StarterKit includes: Paragraph, Heading, Bold, Italic, 
@@ -73,10 +78,22 @@ export function Editor() {
     },
   });
 
+  // Measure content height for pagination
+  // This logs to console - check browser DevTools
+  const { contentHeight } = useEditorHeight({
+    containerRef: editorContainerRef,
+    editor,
+  });
+
   return (
-    <div className="editor-wrapper">
+    <div className="editor-wrapper" ref={editorContainerRef}>
       {/* Editor Content - The actual editable area */}
       <EditorContent editor={editor} />
+      
+      {/* Debug display - will be styled better in Step 6 */}
+      <div className="fixed bottom-4 right-4 bg-black text-white px-3 py-2 rounded-lg text-sm font-mono shadow-lg">
+        Height: {contentHeight}px
+      </div>
     </div>
   );
 }
