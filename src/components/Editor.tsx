@@ -1,7 +1,7 @@
 /**
  * Editor Component
  * 
- * A single Tiptap editor instance with essential formatting extensions.
+ * A single Tiptap editor instance with all formatting extensions.
  * 
  * KEY DESIGN DECISION:
  * We use ONE editor for the entire document. Pagination is handled
@@ -20,6 +20,15 @@ import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { TableHeader } from '@tiptap/extension-table-header';
+import TextAlign from '@tiptap/extension-text-align';
+import Underline from '@tiptap/extension-underline';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import Highlight from '@tiptap/extension-highlight';
+import { TextStyle } from '@tiptap/extension-text-style';
+import Color from '@tiptap/extension-color';
+import FontFamily from '@tiptap/extension-font-family';
+import Placeholder from '@tiptap/extension-placeholder';
 import { useEditorHeight } from '../hooks';
 import { calculatePageCount } from '../utils';
 import { CONTENT_HEIGHT_PX } from '../constants';
@@ -29,15 +38,18 @@ import './Editor.css';
 
 // Sample initial content to demonstrate the editor with pagination
 const INITIAL_CONTENT = `
-<h1>Welcome to the Document Editor</h1>
-<p>This is a <strong>Tiptap-based</strong> editor with real-time pagination. Start typing to see it in action!</p>
+<h1 style="text-align: center">Welcome to the Document Editor</h1>
+<p style="text-align: center">This is a <strong>Tiptap-based</strong> editor with real-time pagination and <u>full formatting support</u>.</p>
 
 <h2>Features</h2>
 <ul>
-  <li>Rich text formatting (bold, italic)</li>
+  <li>Rich text formatting (<strong>bold</strong>, <em>italic</em>, <u>underline</u>, <s>strikethrough</s>)</li>
+  <li>Text alignment (left, center, right, justify)</li>
   <li>Headings and paragraphs</li>
   <li>Bullet and numbered lists</li>
   <li>Tables for structured data</li>
+  <li><mark>Highlighted text</mark> and <span style="color: #dc2626">colored text</span></li>
+  <li>Subscript (H<sub>2</sub>O) and Superscript (E=mc<sup>2</sup>)</li>
 </ul>
 
 <h2>How Pagination Works</h2>
@@ -160,6 +172,27 @@ export function Editor() {
       TableRow,
       TableCell,
       TableHeader,
+      // Text alignment (left, center, right, justify)
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+        alignments: ['left', 'center', 'right', 'justify'],
+      }),
+      // Additional text formatting
+      Underline,
+      Subscript,
+      Superscript,
+      // Highlight with multiple colors
+      Highlight.configure({
+        multicolor: true,
+      }),
+      // Text styling (required for color and font)
+      TextStyle,
+      Color,
+      FontFamily,
+      // Placeholder text when editor is empty
+      Placeholder.configure({
+        placeholder: 'Start typing your document...',
+      }),
     ],
     content: INITIAL_CONTENT,
     // Accessibility: Allow editor to be focused
