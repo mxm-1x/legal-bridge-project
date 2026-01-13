@@ -21,6 +21,8 @@ import { TableRow } from '@tiptap/extension-table-row';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { TableHeader } from '@tiptap/extension-table-header';
 import { useEditorHeight } from '../hooks';
+import { calculatePageCount } from '../utils';
+import { CONTENT_HEIGHT_PX } from '../constants';
 import './Editor.css';
 
 // Sample initial content to demonstrate the editor
@@ -85,14 +87,21 @@ export function Editor() {
     editor,
   });
 
+  // Calculate page count based on measured height
+  const pageCount = calculatePageCount(contentHeight);
+
   return (
     <div className="editor-wrapper" ref={editorContainerRef}>
       {/* Editor Content - The actual editable area */}
       <EditorContent editor={editor} />
       
-      {/* Debug display - will be styled better in Step 6 */}
-      <div className="fixed bottom-4 right-4 bg-black text-white px-3 py-2 rounded-lg text-sm font-mono shadow-lg">
-        Height: {contentHeight}px
+      {/* Debug display - shows pagination calculations */}
+      <div className="fixed bottom-4 right-4 bg-black text-white px-4 py-3 rounded-lg text-sm font-mono shadow-lg space-y-1">
+        <div>Content Height: {contentHeight}px</div>
+        <div>Page Height: {CONTENT_HEIGHT_PX}px</div>
+        <div className="border-t border-gray-600 pt-1 mt-1">
+          <strong>Pages: {pageCount}</strong>
+        </div>
       </div>
     </div>
   );
