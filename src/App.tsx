@@ -5,6 +5,8 @@
  * using DOM-based height measurement for accurate page breaks.
  */
 
+import { Editor } from './components';
+
 function App() {
   return (
     <div className="min-h-screen bg-gray-100">
@@ -19,12 +21,10 @@ function App() {
 
       {/* Main Content Area */}
       <main className="py-8">
-        <div className="max-w-7xl mx-auto px-4">
-          {/* Editor will be placed here in Step 2 */}
-          <div className="bg-white rounded-lg shadow-lg p-8 min-h-96 flex items-center justify-center">
-            <p className="text-gray-400 text-lg">
-              Editor loading... (Step 2)
-            </p>
+        <div className="max-w-4xl mx-auto px-4">
+          {/* Editor Container */}
+          <div className="bg-white rounded-lg shadow-lg p-8">
+            <Editor />
           </div>
         </div>
       </main>

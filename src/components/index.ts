@@ -1,0 +1,6 @@
+/**
+ * Components barrel export
+ * Provides clean imports: import { Editor } from '@/components'
+ */
+
+export { Editor } from './Editor';
