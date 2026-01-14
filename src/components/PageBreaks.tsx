@@ -13,7 +13,7 @@
  * ends and the next begins.
  */
 
-import { CONTENT_HEIGHT_PX, PAGE_GAP_PX } from '../constants';
+import { A4_HEIGHT_PX, PAGE_GAP_PX } from '../constants';
 
 interface PageBreaksProps {
   /** Number of pages in the document */
@@ -26,34 +26,51 @@ export function PageBreaks({ pageCount }: PageBreaksProps) {
 
   // Generate positions for each page break
   // For N pages, we need N-1 breaks
+  // 
+  // The PageBreaks component sits inside the editor container which has 96px padding.
+  // The EditorContent renders inside the padding area, so from our perspective:
+  // - Content visually starts at the top of the padding area at 96px?
+  // - Actually, the editor container is the "Paper". The top edge is 0.
+  // - Page 1 ends at A4_HEIGHT_PX (1123px).
+  // - So the first break should be at 1123px.
+  // - The second break should be at 2 * 1123px, etc.
   const breakPositions: number[] = [];
   for (let i = 1; i < pageCount; i++) {
-    breakPositions.push(i * CONTENT_HEIGHT_PX);
+    breakPositions.push(i * A4_HEIGHT_PX);
   }
 
   return (
     <>
-      {breakPositions.map((position, _index) => (
+      {breakPositions.map((position, index) => (
         <div
+          key={index}
           style={{
+            position: 'absolute',
+            // Extend wider than the content area + padding to cover the main shadow
+            // Content (794) + Padding (192) = 986px.
+            // Using slightly more than padding (-96px) to be safe.
+            left: '-20px',
+            right: '-20px',
+            pointerEvents: 'auto',
             top: `${position}px`,
             height: `${PAGE_GAP_PX}px`,
-            // Simulating a gap between pages
-            background: '#f3f4f6', // Match app background
-            borderTop: '1px solid rgba(0,0,0,0.05)',
-            borderBottom: '1px solid rgba(0,0,0,0.05)',
-            // Transform to center the gap on the break point
+            background: '#f3f4f6',
+            // Very subtle borders
+            borderTop: '1px solid rgba(0,0,0,0.04)',
+            borderBottom: '1px solid rgba(0,0,0,0.04)',
             transform: 'translateY(-50%)',
-            // Inner shadows to make the papers look 3D
-            boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02), inset 0 -1px 2px rgba(0,0,0,0.02)',
-            width: '100%', // Ensure it spans width
-            left: '0'
+            // Minimalist soft shadows
+            boxShadow: 'inset 0 2px 4px -1px rgba(0,0,0,0.03), inset 0 -2px 4px -1px rgba(0,0,0,0.03)',
+            zIndex: 50,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          {/* Page number indicator - optional/subtle */}
-          {/* <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pr-2 text-xs text-gray-300 font-medium">
-            p. {index + 2}
-          </div> */}
+          {/* Minimal text-only page indicator */}
+          <span className="text-[10px] font-medium text-gray-400 select-none tracking-wide">
+            Page {index + 1}
+          </span>
         </div>
       ))}
     </>

@@ -36,7 +36,7 @@ export const CONTENT_HEIGHT_PX = A4_HEIGHT_PX - (PAGE_MARGIN_PX * 2); // 931px
  * Visual spacing between pages in the editor view
  * This creates the "gap" effect between pages like Google Docs
  */
-export const PAGE_GAP_PX = 40;
+export const PAGE_GAP_PX = 24;
 
 /**
  * Page separator styling
