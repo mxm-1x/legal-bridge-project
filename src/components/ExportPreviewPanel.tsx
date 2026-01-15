@@ -1,45 +1,43 @@
 /**
  * ExportPreviewPanel Component
  * 
- * A collapsible right-side panel showing page-by-page preview
- * of how the document will look when exported (PDF/DOCX/Print).
- * 
- * DESIGN PRINCIPLES:
- * - Visual preview only (read-only, non-interactive)
- * - Reuses same page dimensions as editor
- * - Does NOT modify or duplicate pagination logic
- * - Minimal, secondary UI that doesn't overpower the editor
+ * Collapsible panel showing page-by-page preview.
+ * Uses clipping technique: renders full content, clips to show one page at a time.
  */
 
-import { useState, useRef } from 'react';
-import { A4_WIDTH_PX, A4_HEIGHT_PX, PAGE_MARGIN_PX } from '../constants';
+import { useState, useMemo } from 'react';
+import { A4_WIDTH_PX, A4_HEIGHT_PX, PAGE_MARGIN_PX, CONTENT_HEIGHT_PX } from '../constants';
+import './Editor.css';
 
 interface ExportPreviewPanelProps {
-  /** Number of pages in the document */
   pageCount: number;
-  /** Callback when a page thumbnail is clicked */
+  content?: string;
   onPageClick?: (pageIndex: number) => void;
 }
 
-// Thumbnail dimensions (maintain A4 aspect ratio)
-const THUMBNAIL_WIDTH = 160;
-const THUMBNAIL_HEIGHT = Math.round(THUMBNAIL_WIDTH * (A4_HEIGHT_PX / A4_WIDTH_PX)); // ~226px
-const SCALE_FACTOR = THUMBNAIL_WIDTH / A4_WIDTH_PX; // ~0.2
+// Thumbnail dimensions - maintain A4 aspect ratio
+const THUMBNAIL_WIDTH = 156;
+const SCALE_FACTOR = THUMBNAIL_WIDTH / A4_WIDTH_PX;
+const THUMBNAIL_HEIGHT = Math.round(A4_HEIGHT_PX * SCALE_FACTOR);
 
-export function ExportPreviewPanel({ 
-  pageCount, 
-  onPageClick 
+export function ExportPreviewPanel({
+  pageCount,
+  content,
+  onPageClick
 }: ExportPreviewPanelProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
 
-  // Panel width for animation
-  const PANEL_WIDTH = 280;
+  const PANEL_WIDTH = 240;
+
+  // Memoize pages array to avoid recreation on every render
+  const pages = useMemo(() =>
+    Array.from({ length: Math.max(1, pageCount) }, (_, i) => i),
+    [pageCount]
+  );
 
   return (
     <div
-      ref={panelRef}
-      className="flex-shrink-0 h-full bg-gray-50 border-l border-gray-200 flex flex-col transition-all duration-300 ease-in-out overflow-hidden"
+      className="shrink-0 h-full bg-gray-50 border-l border-gray-200 flex flex-col transition-all duration-300 ease-in-out overflow-hidden no-print"
       style={{
         width: isCollapsed ? '48px' : `${PANEL_WIDTH}px`,
       }}
@@ -48,209 +46,114 @@ export function ExportPreviewPanel({
       <div className="flex items-center justify-between px-3 py-3 border-b border-gray-200 bg-white">
         {!isCollapsed && (
           <div className="flex items-center gap-2">
-            <svg 
-              className="w-4 h-4 text-gray-500" 
-              fill="none" 
-              stroke="currentColor" 
-              viewBox="0 0 24 24"
-            >
-              <path 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                strokeWidth={2} 
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" 
-              />
+            <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span className="text-sm font-medium text-gray-700">Export Preview</span>
+            <span className="text-sm font-medium text-gray-700">Preview</span>
           </div>
         )}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="p-1.5 rounded-md hover:bg-gray-100 transition-colors text-gray-500 hover:text-gray-700"
-          title={isCollapsed ? 'Expand preview panel' : 'Collapse preview panel'}
-          aria-label={isCollapsed ? 'Expand preview panel' : 'Collapse preview panel'}
+          title={isCollapsed ? 'Expand panel' : 'Collapse panel'}
         >
-          <svg 
-            className={`w-4 h-4 transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-          >
-            <path 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              strokeWidth={2} 
-              d="M13 5l7 7-7 7M5 5l7 7-7 7" 
-            />
+          <svg className={`w-4 h-4 transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
           </svg>
         </button>
       </div>
 
-      {/* Collapsed State - Vertical label */}
+      {/* Collapsed State */}
       {isCollapsed && (
-        <div className="flex-1 flex items-center justify-center">
-          <span 
+        <div className="flex-1 flex flex-col items-center justify-center gap-2">
+          <span className="text-sm font-bold text-gray-600">{pageCount}</span>
+          <span
             className="text-xs font-medium text-gray-500 whitespace-nowrap"
-            style={{ 
-              writingMode: 'vertical-rl', 
-              textOrientation: 'mixed',
-              transform: 'rotate(180deg)'
-            }}
+            style={{ writingMode: 'vertical-rl', textOrientation: 'mixed', transform: 'rotate(180deg)' }}
           >
-            Export Preview
+            {pageCount === 1 ? 'Page' : 'Pages'}
           </span>
         </div>
       )}
 
-      {/* Panel Content - Page Thumbnails */}
+      {/* Expanded Content - Page List */}
       {!isCollapsed && (
-        <div className="flex-1 overflow-y-auto p-4">
-          <div className="flex flex-col gap-4">
-            {Array.from({ length: pageCount }, (_, index) => (
-              <PageThumbnail
-                key={index}
-                pageNumber={index + 1}
-                pageIndex={index}
-                onClick={() => onPageClick?.(index)}
-              />
-            ))}
-          </div>
-          
+        <div className="flex-1 overflow-y-auto p-4 bg-gray-100/50 flex flex-col items-center gap-4">
+          {pages.map((index) => (
+            <div
+              key={index}
+              className="flex flex-col gap-1.5 group cursor-pointer"
+              onClick={() => onPageClick?.(index)}
+            >
+              {/* Thumbnail container */}
+              <div
+                className="bg-white shadow-md ring-1 ring-gray-200 transition-all hover:ring-blue-400 hover:shadow-lg relative overflow-hidden rounded"
+                style={{
+                  width: `${THUMBNAIL_WIDTH}px`,
+                  height: `${THUMBNAIL_HEIGHT}px`,
+                }}
+              >
+                {/* Scaled page content */}
+                <div
+                  style={{
+                    transform: `scale(${SCALE_FACTOR})`,
+                    transformOrigin: 'top left',
+                    width: `${A4_WIDTH_PX}px`,
+                    height: `${A4_HEIGHT_PX}px`,
+                    overflow: 'hidden',
+                    position: 'relative',
+                    backgroundColor: 'white',
+                  }}
+                >
+                  {/* Fixed margin container */}
+                  <div
+                    style={{
+                      padding: `${PAGE_MARGIN_PX}px`,
+                      height: `${CONTENT_HEIGHT_PX}px`,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {/* Content with translation to show correct page */}
+                    <div
+                      style={{
+                        transform: `translateY(-${index * CONTENT_HEIGHT_PX}px)`,
+                      }}
+                    >
+                      {content ? (
+                        <div
+                          className="prose prose-sm max-w-none"
+                          style={{
+                            pointerEvents: 'none',
+                            userSelect: 'none',
+                          }}
+                          dangerouslySetInnerHTML={{ __html: content }}
+                        />
+                      ) : (
+                        <div className="text-gray-300 text-sm">Empty page</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Hover overlay */}
+                <div className="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/10 transition-colors pointer-events-none" />
+              </div>
+
+              {/* Page label */}
+              <span className="text-xs text-gray-500 text-center font-medium group-hover:text-blue-600 transition-colors">
+                Page {index + 1}
+              </span>
+            </div>
+          ))}
+
           {/* Footer info */}
-          <div className="mt-4 pt-3 border-t border-gray-200">
-            <p className="text-xs text-gray-400 text-center">
-              {pageCount} {pageCount === 1 ? 'page' : 'pages'} • A4
-            </p>
+          <div className="mt-2 pt-3 border-t border-gray-200 text-xs text-gray-400 text-center w-full">
+            <div className="font-medium text-gray-600">
+              {pageCount} {pageCount === 1 ? 'Page' : 'Pages'}
+            </div>
+            <div className="mt-0.5">A4 • 210 × 297 mm</div>
           </div>
         </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * Individual page thumbnail component
- * Shows a scaled-down preview of a single page
- */
-interface PageThumbnailProps {
-  pageNumber: number;
-  pageIndex: number;
-  onClick?: () => void;
-}
-
-function PageThumbnail({ 
-  pageNumber, 
-  pageIndex, 
-  onClick 
-}: PageThumbnailProps) {
-  const thumbnailRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <button
-      onClick={onClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`
-        group relative w-full flex flex-col items-center gap-2
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
-        rounded-lg transition-all duration-200
-        ${isHovered ? 'transform scale-[1.02]' : ''}
-      `}
-      title={`Go to page ${pageNumber}`}
-      aria-label={`Page ${pageNumber} preview. Click to navigate.`}
-    >
-      {/* Page thumbnail container */}
-      <div
-        ref={thumbnailRef}
-        className={`
-          relative overflow-hidden bg-white rounded-sm
-          transition-shadow duration-200
-          ${isHovered 
-            ? 'shadow-lg ring-2 ring-blue-400' 
-            : 'shadow-md ring-1 ring-gray-200'
-          }
-        `}
-        style={{
-          width: `${THUMBNAIL_WIDTH}px`,
-          height: `${THUMBNAIL_HEIGHT}px`,
-        }}
-      >
-        {/* Scaled content preview using CSS clipping */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            width: `${A4_WIDTH_PX}px`,
-            height: `${A4_HEIGHT_PX}px`,
-            transform: `scale(${SCALE_FACTOR})`,
-            transformOrigin: 'top left',
-            background: 'white',
-            padding: `${PAGE_MARGIN_PX}px`,
-          }}
-        >
-          {/* Preview content placeholder with page styling */}
-          <div className="w-full h-full flex flex-col">
-            {/* Simulated content lines */}
-            <PreviewContentLines pageIndex={pageIndex} />
-          </div>
-        </div>
-
-        {/* Hover overlay */}
-        {isHovered && (
-          <div className="absolute inset-0 bg-blue-500/5 pointer-events-none" />
-        )}
-      </div>
-
-      {/* Page number label */}
-      <span 
-        className={`
-          text-xs font-medium transition-colors duration-200
-          ${isHovered ? 'text-blue-600' : 'text-gray-500'}
-        `}
-      >
-        Page {pageNumber}
-      </span>
-    </button>
-  );
-}
-
-/**
- * Simulated content lines for preview
- * Shows a visual representation of content on each page
- */
-function PreviewContentLines({ pageIndex }: { pageIndex: number }) {
-  // Create visual representation of content
-  // First page has a title, subsequent pages have continuous content
-  const isFirstPage = pageIndex === 0;
-
-  return (
-    <div className="space-y-2">
-      {isFirstPage && (
-        <>
-          {/* Title placeholder */}
-          <div className="h-4 bg-gray-300 rounded w-3/4 mx-auto mt-4" />
-          <div className="h-2 bg-gray-200 rounded w-1/2 mx-auto" />
-          <div className="h-6" /> {/* Spacing */}
-        </>
-      )}
-      
-      {/* Content lines */}
-      {Array.from({ length: isFirstPage ? 18 : 22 }, (_, i) => (
-        <div key={i} className="flex flex-col gap-1.5">
-          <div 
-            className="h-1.5 bg-gray-200 rounded" 
-            style={{ width: `${85 + Math.sin(i + pageIndex * 7) * 15}%` }}
-          />
-        </div>
-      ))}
-      
-      {/* Occasional paragraph break */}
-      {!isFirstPage && pageIndex % 2 === 0 && (
-        <>
-          <div className="h-3" />
-          <div className="h-2 bg-gray-300 rounded w-2/5" />
-          <div className="h-2" />
-        </>
       )}
     </div>
   );

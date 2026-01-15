@@ -1,10 +1,8 @@
 /**
- * Toolbar Component
- * 
- * Comprehensive formatting controls for the Tiptap editor.
- * Includes all text formatting, alignment, colors, and more.
+ * Toolbar Component - Formatting controls for the Tiptap editor
  */
 
+import { useState } from 'react';
 import type { Editor } from '@tiptap/react';
 
 interface ToolbarProps {
@@ -27,12 +25,13 @@ function ToolbarButton({ onClick, isActive, disabled, children, title }: Toolbar
       disabled={disabled}
       title={title}
       className={`
-        px-2 py-1 rounded text-sm font-medium transition-colors min-w-[28px]
+        first-letter:px-2 py-1.5 min-w-8 rounded-md text-sm font-medium transition-all duration-200
+        flex items-center justify-center
         ${isActive
-          ? 'bg-gray-800 text-white'
-          : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
+          ? 'bg-blue-50 text-blue-600 shadow-sm ring-1 ring-blue-500/10' // Active state: subtle blue
+          : 'bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900' // Inactive: Ghost style
         }
-        ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}
       `}
     >
       {children}
@@ -41,7 +40,7 @@ function ToolbarButton({ onClick, isActive, disabled, children, title }: Toolbar
 }
 
 function ToolbarDivider() {
-  return <div className="w-px h-6 bg-gray-300 mx-1" />;
+  return <div className="w-px h-5 bg-gray-200 mx-1 self-center" />;
 }
 
 function ToolbarGroup({ children }: { children: React.ReactNode }) {
@@ -84,14 +83,17 @@ const FONT_FAMILIES = [
 ];
 
 export function Toolbar({ editor }: ToolbarProps) {
+  const [showTextColorPicker, setShowTextColorPicker] = useState(false);
+  const [showHighlightPicker, setShowHighlightPicker] = useState(false);
+
   if (!editor) {
     return null;
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1 px-4 py-2 transition-all">
+    <div className="flex flex-wrap items-center justify-center gap-1.5 px-4 py-3 transition-all">
       {/* ===== ROW 1: Text Formatting ===== */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 p-1 bg-white rounded-xl shadow-sm border border-gray-200/60 backdrop-blur-sm">
         {/* Font Family */}
         <select
           value={editor.getAttributes('textStyle').fontFamily || ''}
@@ -102,12 +104,13 @@ export function Toolbar({ editor }: ToolbarProps) {
               editor.chain().focus().unsetFontFamily().run();
             }
           }}
-          className="h-8 px-2 text-sm text-gray-700 border-none hover:bg-gray-100 rounded cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="h-8 px-2 text-sm text-gray-600 hover:text-gray-900 bg-transparent hover:bg-gray-100 rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 border-none transition-colors"
+          style={{ WebkitAppearance: 'none' }} // Cleaner look
           title="Font Family"
         >
           {FONT_FAMILIES.map((font) => (
             <option key={font.value} value={font.value}>
-              {font.name}
+              {font.name || 'Default'}
             </option>
           ))}
         </select>
@@ -153,68 +156,90 @@ export function Toolbar({ editor }: ToolbarProps) {
 
         {/* Text Color & Highlight */}
         <ToolbarGroup>
-          <div className="relative group">
+          <div className="relative">
             <ToolbarButton
-              onClick={() => { }}
+              onClick={() => {
+                setShowTextColorPicker(!showTextColorPicker);
+                setShowHighlightPicker(false);
+              }}
               title="Text Color"
-              isActive={false}
+              isActive={showTextColorPicker}
             >
               <div className="flex flex-col items-center justify-center h-full gap-0.5">
                 <span className="font-bold text-sm leading-none">A</span>
                 <span
-                  className="w-4 h-1 rounded-sm"
+                  className="w-4 h-0.5 rounded-sm"
                   style={{ backgroundColor: editor.getAttributes('textStyle').color || '#000000' }}
                 />
               </div>
             </ToolbarButton>
-            <div className="absolute left-0 top-full mt-1 hidden group-hover:flex flex-wrap gap-1 p-2 bg-white border border-gray-200 rounded-lg shadow-xl z-50 w-40 animate-in fade-in zoom-in-95 duration-100">
-              {TEXT_COLORS.map((color) => (
+            {showTextColorPicker && (
+              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 flex flex-wrap gap-1 p-2 bg-white border border-gray-200 rounded-lg shadow-xl z-100 w-40">
+                {TEXT_COLORS.map((color) => (
+                  <button
+                    key={color.value}
+                    onClick={() => {
+                      editor.chain().focus().setColor(color.value).run();
+                      setShowTextColorPicker(false);
+                    }}
+                    className="w-6 h-6 rounded-full border border-gray-200 hover:scale-110 transition-transform shadow-sm"
+                    style={{ backgroundColor: color.value }}
+                    title={color.name}
+                  />
+                ))}
                 <button
-                  key={color.value}
-                  onClick={() => editor.chain().focus().setColor(color.value).run()}
-                  className="w-6 h-6 rounded-full border border-gray-200 hover:scale-110 transition-transform shadow-sm"
-                  style={{ backgroundColor: color.value }}
-                  title={color.name}
-                />
-              ))}
-              <button
-                onClick={() => editor.chain().focus().unsetColor().run()}
-                className="w-full mt-1 px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded text-center"
-                title="Remove Color"
-              >
-                Reset
-              </button>
-            </div>
+                  onClick={() => {
+                    editor.chain().focus().unsetColor().run();
+                    setShowTextColorPicker(false);
+                  }}
+                  className="w-full mt-1 px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded text-center"
+                  title="Remove Color"
+                >
+                  Reset
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="relative group">
+          <div className="relative">
             <ToolbarButton
-              onClick={() => editor.chain().focus().toggleHighlight().run()}
-              isActive={editor.isActive('highlight')}
+              onClick={() => {
+                setShowHighlightPicker(!showHighlightPicker);
+                setShowTextColorPicker(false);
+              }}
+              isActive={editor.isActive('highlight') || showHighlightPicker}
               title="Highlight"
             >
               <div className="flex flex-col items-center justify-center h-full gap-0.5">
-                <span className="bg-yellow-200 px-1 text-sm font-bold leading-none">H</span>
+                <span className="bg-yellow-200 px-1 text-sm font-bold leading-none rounded-sm">H</span>
               </div>
             </ToolbarButton>
-            <div className="absolute left-0 top-full mt-1 hidden group-hover:flex flex-wrap gap-1 p-2 bg-white border border-gray-200 rounded-lg shadow-xl z-50 w-40 animate-in fade-in zoom-in-95 duration-100">
-              {HIGHLIGHT_COLORS.map((color) => (
+            {showHighlightPicker && (
+              <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 flex flex-wrap gap-1 p-2 bg-white border border-gray-200 rounded-lg shadow-xl z-100 w-40">
+                {HIGHLIGHT_COLORS.map((color) => (
+                  <button
+                    key={color.value}
+                    onClick={() => {
+                      editor.chain().focus().toggleHighlight({ color: color.value }).run();
+                      setShowHighlightPicker(false);
+                    }}
+                    className="w-6 h-6 rounded-full border border-gray-200 hover:scale-110 transition-transform shadow-sm"
+                    style={{ backgroundColor: color.value }}
+                    title={color.name}
+                  />
+                ))}
                 <button
-                  key={color.value}
-                  onClick={() => editor.chain().focus().toggleHighlight({ color: color.value }).run()}
-                  className="w-6 h-6 rounded-full border border-gray-200 hover:scale-110 transition-transform shadow-sm"
-                  style={{ backgroundColor: color.value }}
-                  title={color.name}
-                />
-              ))}
-              <button
-                onClick={() => editor.chain().focus().unsetHighlight().run()}
-                className="w-full mt-1 px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded text-center"
-                title="Remove Highlight"
-              >
-                None
-              </button>
-            </div>
+                  onClick={() => {
+                    editor.chain().focus().unsetHighlight().run();
+                    setShowHighlightPicker(false);
+                  }}
+                  className="w-full mt-1 px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded text-center"
+                  title="Remove Highlight"
+                >
+                  None
+                </button>
+              </div>
+            )}
           </div>
         </ToolbarGroup>
 
@@ -233,7 +258,7 @@ export function Toolbar({ editor }: ToolbarProps) {
               else if (val === 'h3') editor.chain().focus().toggleHeading({ level: 3 }).run();
               else editor.chain().focus().setParagraph().run();
             }}
-            className="h-8 px-2 text-sm text-gray-700 border-none hover:bg-gray-100 rounded cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-32"
+            className="h-8 px-2 text-sm text-gray-600 hover:text-gray-900 bg-transparent hover:bg-gray-100 rounded-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 border-none w-32 transition-colors"
           >
             <option value="p">Normal text</option>
             <option value="h1" className="text-xl font-bold">Heading 1</option>
@@ -292,7 +317,6 @@ export function Toolbar({ editor }: ToolbarProps) {
           </ToolbarButton>
         </ToolbarGroup>
 
-        {/* Extra Tools (Table, etc) - Simplified */}
         <ToolbarDivider />
 
         <ToolbarGroup>
@@ -305,9 +329,9 @@ export function Toolbar({ editor }: ToolbarProps) {
           </ToolbarButton>
         </ToolbarGroup>
 
-        <div className="flex-1" /> {/* Spacer */}
+        <ToolbarDivider />
 
-        {/* Undo/Redo */}
+        {/* Undo/Redo - Now grouped here, no spacer */}
         <ToolbarGroup>
           <ToolbarButton
             onClick={() => editor.chain().focus().undo().run()}
@@ -328,6 +352,24 @@ export function Toolbar({ editor }: ToolbarProps) {
           </ToolbarButton>
         </ToolbarGroup>
 
+        <ToolbarDivider />
+
+        {/* Export Button */}
+        <ToolbarGroup>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            title="Export as PDF"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-all duration-200 shadow-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Export
+          </button>
+        </ToolbarGroup>
       </div>
     </div>
   );
